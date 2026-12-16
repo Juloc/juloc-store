@@ -1,3 +1,3 @@
-# juloc-store
+# Test source
 
-The apps of this family as store entries: add this repository as an app source.
+One small app that is not part of this family, to try adding a foreign source. Not for real use.

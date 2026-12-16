@@ -1,0 +1,17 @@
+x-matos:
+  id: whoami
+  name: Whoami
+  tagline: A tiny web page that shows the request it received.
+  category: Tools
+  role: app
+  state: third-party
+  ui:
+    service: whoami
+    port: 80
+    path: /
+    https: false
+
+services:
+  whoami:
+    image: traefik/whoami:v1.12.0
+    restart: unless-stopped
