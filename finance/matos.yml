@@ -1,0 +1,62 @@
+# Generated from the install data of the catalog (version 1.0.4); do not edit by hand.
+x-matos:
+  id: finance
+  name: Finance
+  category: Finance
+  role: app
+  state: third-party
+  ui:
+    service: finance
+    port: 8080
+    path: /
+    https: false
+  variables:
+    - key: DB_PASSWORD
+      label: Database password
+      type: secret
+      generate: true
+      required: true
+      hidden: true
+  folders:
+    - volume: db-data
+      name: Database
+      purpose: Database files
+      readOnly: false
+    - volume: data
+      name: Data
+      purpose: Data of the app
+      readOnly: false
+  notes:
+    - Signs in with its own accounts when run outside its family hub.
+    - Brings its own PostgreSQL database.
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  finance:
+    depends_on:
+      - db
+    image: ghcr.io/juloc/finance:1.0.4
+    pull_policy: missing
+    restart: unless-stopped
+    environment:
+      BASE_DB: Host=db;Port=5432;Database=app;Username=app;Password=${DB_PASSWORD};Maximum Pool Size=2
+    volumes:
+      - data:/data
+    networks:
+      - default
+volumes:
+  db-data:
+  data:
